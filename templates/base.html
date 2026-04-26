@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Deteksi Risiko Penipuan Online{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="logo">🛡️</div>
+        <div>
+          <h1>Sistem Pakar Deteksi Risiko Penipuan</h1>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="{{ url_for('index') }}">Konsultasi</a>
+        <a href="{{ url_for('about') }}">Basis Pengetahuan</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <p>Sistem Pakar Penipuan Online — bersifat edukasi, bukan pengganti aparat berwenang.</p>
+    </div>
+  </footer>
+</body>
+</html>

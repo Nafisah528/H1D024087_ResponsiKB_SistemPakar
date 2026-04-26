@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Basis Pengetahuan</h2>
+  <p>Sistem ini menggunakan <strong>forward chaining</strong>: gejala (fakta) yang dimasukkan
+     pengguna akan memicu aturan-aturan untuk menghasilkan hipotesis. Setiap gejala memiliki
+     <strong>CF pakar</strong> terhadap hipotesis tertentu, lalu dikombinasikan dengan CF
+     pengguna untuk menghasilkan tingkat keyakinan akhir.</p>
+</section>
+
+<section class="card">
+  <h3>Hipotesis</h3>
+  <table class="rank">
+    <thead><tr><th>Kode</th><th>Nama</th></tr></thead>
+    <tbody>
+      {% for k,v in hypotheses.items() %}
+        <tr><td><strong>{{ k }}</strong></td><td>{{ v }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h3>Daftar Gejala &amp; Aturan (CF Pakar)</h3>
+  <table class="rank">
+    <thead><tr><th>Kode</th><th>Gejala</th><th>Aturan → Hipotesis (CF Pakar)</th></tr></thead>
+    <tbody>
+      {% for kode, desc, q in symptoms %}
+        <tr>
+          <td><strong>{{ kode }}</strong></td>
+          <td>{{ desc }}</td>
+          <td>
+            {% for h, cf in rules[kode].items() %}
+              <span class="tag">{{ h }} = {{ cf }}</span>
+            {% endfor %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h3>Rumus Certainty Factor</h3>
+  <p>CF gejala terhadap hipotesis: <code>CF = CF_user × CF_pakar</code></p>
+  <p>Kombinasi dua CF:</p>
+  <ul>
+    <li>Jika a ≥ 0 dan b ≥ 0: <code>CF(a,b) = a + b·(1 − a)</code></li>
+    <li>Jika a &lt; 0 dan b &lt; 0: <code>CF(a,b) = a + b·(1 + a)</code></li>
+    <li>Jika berbeda tanda: <code>CF(a,b) = (a + b) / (1 − min(|a|,|b|))</code></li>
+  </ul>
+</section>
+{% endblock %}

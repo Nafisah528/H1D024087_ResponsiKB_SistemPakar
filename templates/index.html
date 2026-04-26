@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero card">
+  <h2>Konsultasi: Apakah saya menjadi target penipuan?</h2>
+  <p>Pilih gejala/kondisi yang Anda alami beserta tingkat keyakinan Anda. Sistem akan menghitung
+     kemungkinan jenis penipuan menggunakan <strong>Certainty Factor</strong> dan inferensi
+     <strong>forward chaining</strong>.</p>
+  <div class="hero-badge">
+    <span class="big">🔍</span>
+    <div class="small">CF System</div>
+  </div>
+</section>
+
+<form method="POST" class="card">
+  <h3>Daftar Gejala</h3>
+  <div class="symptoms">
+    {% for kode, desc, q in symptoms %}
+      <div class="symptom">
+        <div class="sym-head">
+          <span class="kode">{{ kode }}</span>
+          <span class="desc">{{ desc }}</span>
+        </div>
+        <p class="q">{{ q }}</p>
+        <select name="{{ kode }}">
+          {% for val, label in cf_choices %}
+            <option value="{{ val }}"
+              {% if result and result.user_inputs[kode]|string == val %}selected{% endif %}>
+              {{ label }} ({{ val }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endfor %}
+  </div>
+  <button type="submit" class="btn-primary">Diagnosa Risiko</button>
+</form>
+
+{% if result %}
+<section class="card top-result level-{{ result.top.kelas }}">
+  <div class="top-head">
+    <div>
+      <p class="label">Hasil Diagnosa</p>
+      <h2>{{ result.top.nama }}</h2>
+    </div>
+    <div class="cf-badge">
+      <div class="cf-num">{{ '%.2f'|format(result.top.cf) }}</div>
+      <div class="cf-cat">{{ result.top.kategori }}</div>
+    </div>
+  </div>
+  <p class="saran">{{ result.top.saran }}</p>
+</section>
+
+<section class="card">
+  <h3>Peringkat Semua Hipotesis</h3>
+  <table class="rank">
+    <thead><tr><th>Kode</th><th>Hipotesis</th><th>CF</th><th>Bar</th></tr></thead>
+    <tbody>
+      {% for r in result.ranked %}
+      <tr>
+        <td><strong>{{ r.kode }}</strong></td>
+        <td>{{ r.nama }}</td>
+        <td><span class="num">{{ '%.3f'|format(r.cf) }}</span></td>
+        <td>
+          <div class="bar-bg"><div class="bar-fill"
+            style="width: {{ (r.cf*100)|round(1) if r.cf > 0 else 0 }}%"></div></div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h3>Trace Perhitungan (Kontribusi Tiap Gejala)</h3>
+  {% for h_kode, items in result.contributions.items() %}
+    <details {% if loop.first %}open{% endif %}>
+      <summary><strong>{{ h_kode }}</strong> — {{ hypotheses[h_kode] }}</summary>
+      <table class="trace">
+        <thead><tr><th>Gejala</th><th>CF User</th><th>CF Pakar</th><th>CF = User × Pakar</th></tr></thead>
+        <tbody>
+          {% for c in items %}
+          <tr>
+            <td>{{ c.kode }}</td>
+            <td>{{ c.cf_user }}</td>
+            <td>{{ c.cf_pakar }}</td>
+            <td><strong>{{ c.cf }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="formula">CF gabungan dihitung dengan rumus:
+        <code>CF(a,b) = a + b·(1−a)</code></p>
+    </details>
+  {% else %}
+    <p class="muted">Tidak ada gejala yang dipilih.</p>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h3>Gejala yang Anda Pilih</h3>
+  {% if result.gejala_terpilih %}
+    <ul class="picked">
+      {% for g in result.gejala_terpilih %}
+        <li><span class="tag">{{ g.kode }}</span> {{ g.desc }}
+            <em>CF user = {{ g.cf }}</em></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Belum ada gejala yang dipilih.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% endblock %}
